@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ulangan Versus 2 Orang</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#1e3c72,#2a5298);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+    color:white;
+}
+
+.container{
+    width:100%;
+    max-width:1400px;
+}
+
+.title{
+    text-align:center;
+    margin-bottom:20px;
+    font-size:40px;
+}
+
+.start-box{
+    background:rgba(255,255,255,0.1);
+    padding:30px;
+    border-radius:20px;
+    backdrop-filter:blur(10px);
+    text-align:center;
+}
+
+.start-btn{
+    padding:14px 25px;
+    border:none;
+    border-radius:10px;
+    background:#00c6ff;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+}
+
+.start-btn:hover{
+    background:#0095cc;
+}
+
+.quiz-wrapper{
+    display:none;
+    gap:20px;
+    justify-content:center;
+    align-items:flex-start;
+    flex-wrap:wrap;
+}
+
+.quiz-box{
+    width:48%;
+    background:rgba(255,255,255,0.1);
+    padding:25px;
+    border-radius:20px;
+    backdrop-filter:blur(10px);
+}
+
+.player-name{
+    text-align:center;
+    margin-bottom:15px;
+    font-size:28px;
+}
+
+.score{
+    text-align:center;
+    margin-bottom:20px;
+    font-size:20px;
+}
+
+.question{
+    font-size:24px;
+    margin-bottom:20px;
+    text-align:center;
+}
+
+.answers{
+    display:grid;
+    gap:15px;
+}
+
+.answer-btn{
+    padding:15px;
+    border:none;
+    border-radius:10px;
+    background:white;
+    color:black;
+    cursor:pointer;
+    font-size:16px;
+    transition:0.3s;
+}
+
+.answer-btn:hover{
+    background:#dfefff;
+}
+
+.result{
+    display:none;
+    margin-top:20px;
+    background:rgba(255,255,255,0.1);
+    padding:30px;
+    border-radius:20px;
+    text-align:center;
+}
+
+.result h2{
+    margin-bottom:20px;
+}
+
+.winner{
+    font-size:30px;
+    margin:20px 0;
+    color:yellow;
+}
+
+.play-again{
+    padding:14px 25px;
+    border:none;
+    border-radius:10px;
+    background:#00c6ff;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+}
+
+@media(max-width:900px){
+
+    .quiz-wrapper{
+        flex-direction:column;
+    }
+
+    .quiz-box{
+        width:100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1 class="title">Quizz</h1>
+
+    <div class="start-box" id="startBox">
+
+        <button class="start-btn" onclick="startQuiz()">
+            Mulai Ulangan
+        </button>
+
+    </div>
+
+    <div class="quiz-wrapper" id="quizWrapper">
+
+        <!-- ORANG 1 -->
+        <div class="quiz-box">
+
+            <h2 class="player-name">Orang 1</h2>
+
+            <div class="score">
+                Skor: <span id="score1">0</span>
+            </div>
+
+            <div class="question" id="question1"></div>
+
+            <div class="answers" id="answers1"></div>
+
+        </div>
+
+        <!-- ORANG 2 -->
+        <div class="quiz-box">
+
+            <h2 class="player-name">Orang 2</h2>
+
+            <div class="score">
+                Skor: <span id="score2">0</span>
+            </div>
+
+            <div class="question" id="question2"></div>
+
+            <div class="answers" id="answers2"></div>
+
+        </div>
+
+    </div>
+
+    <div class="result" id="resultBox">
+
+        <h2>Hasil Akhir</h2>
+
+        <p id="final1"></p>
+        <br>
+        <p id="final2"></p>
+
+        <div class="winner" id="winner"></div>
+
+        <button class="play-again" onclick="location.reload()">
+            Main Lagi
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+const questions = [
+// 1
+{
+    question:"Bagian awal dari teks negosiasi yang berfungsi sebagai pembuka percakapan atau basa basi di namakan...",
+    answers:["Penawaran","Orientasi","Tujuan","Pengajuan"],
+    correct:"Orientasi"
+},
+
+// 2
+{
+    question:"Inti dari teks negosiasi tercapai ketika kedua belah pihak yang berkomunikasi berhasil memperoleh...",
+    answers:["Perdebatan panjang","Perjanjian tertulis","Keuntungan sepihak","Kesepakatan bersama"],
+    correct:"Kesepakatan bersama"
+},
+
+// 3
+{
+    question:"Teks biografi di tulis berdasarkan fakta-fakta kehidupan seseorang yang benar-benar terjadi oleh karena itu teks biografi bersifat...",
+    answers:["Imajinatif","Faktual","Fiktif","Subjektif"],
+    correct:"Faktual"
+},
+
+// 4
+{
+    question:"Struktur teks biografi yang berisi pengenalan tokoh latar belakang keluarga dan awal kisah tokoh di sebut...",
+    answers:["Orientasi","Reorientasi","Klimaks","Kejadian penting"],
+    correct:"Orientasi"
+},
+
+// 5
+{
+    question:"Bagian akhir dari teks biografi yang bersifat opsional dan berisi pandangan atau komentar evaluatif dari penulis terhadap tokoh dinamakan...",
+    answers:["Orientasi","Reorientasi","Peristiwa penting","Koda"],
+    correct:"Reorientasi"
+},
+
+// 6
+{
+    question:"Persamaan bunyi atau perulangan bunyi yang terdapat di akhir baris-baris puisi di sebut...",
+    answers:["Diksi","Rima","Bait","Rema"],
+    correct:"Rima"
+},
+
+// 7
+{
+    question:"Kata-kata dalam puisi yang dapat merangsang panca indra pembaca sehingga seolah-olah dapat melihat, mendengar atau merasakan apa yang di gambarkan di sebut...",
+    answers:["Kata konkret","Amanat","Imaji","Majas"],
+    correct:"Imaji"
+},
+
+// 8
+{
+    question:"Kata-kata dalam puisi yang dapat merangsang panca indra pembaca sehingga seolah-olah dapat melihat, mendengar, atau merasakan apa yang digambarkan disebut...",
+    answers:["Kata konkret","Amanat","Imaji","Majas"],
+    correct:"Imaji"
+},
+
+// 9
+{
+    question:"Gaya bahasa yang menggunakan kata-kata kiasan untuk menyamakan sesuatu dengan hal lain, misalnya personifikasi atau metafora, disebut...",
+    answers:["Prima","Diksi","Ritme","Majas"],
+    correct:"Majas"
+},
+
+// 10
+{
+    question:"Pesan moral atau pelajaran hidup yang ingin disampaikan oleh penyair kepada pembaca melalui karyanya disebut...",
+    answers:["Rasa","Amanat","Tema","Nada"],
+    correct:"Amanat"
+}
+];
+
+let current1 = 0;
+let current2 = 0;
+
+let score1 = 0;
+let score2 = 0;
+
+function startQuiz(){
+
+    document.getElementById("startBox").style.display = "none";
+
+    document.getElementById("quizWrapper").style.display = "flex";
+
+    showQuestion1();
+
+    showQuestion2();
+}
+
+function showQuestion1(){
+
+    if(current1 >= questions.length){
+        checkFinish();
+        return;
+    }
+
+    const q = questions[current1];
+
+    document.getElementById("question1").innerText =
+    "Soal " + (current1 + 1) + " : " + q.question;
+
+    const answersDiv = document.getElementById("answers1");
+
+    answersDiv.innerHTML = "";
+
+    q.answers.forEach(answer => {
+
+        const button = document.createElement("button");
+
+        button.classList.add("answer-btn");
+
+        button.innerText = answer;
+
+        button.onclick = function(){
+
+            if(answer === q.correct){
+                score1 += 10;
+                document.getElementById("score1").innerText = score1;
+            }
+
+            current1++;
+
+            showQuestion1();
+        };
+
+        answersDiv.appendChild(button);
+    });
+}
+
+function showQuestion2(){
+
+    if(current2 >= questions.length){
+        checkFinish();
+        return;
+    }
+
+    const q = questions[current2];
+
+    document.getElementById("question2").innerText =
+    "Soal " + (current2 + 1) + " : " + q.question;
+
+    const answersDiv = document.getElementById("answers2");
+
+    answersDiv.innerHTML = "";
+
+    q.answers.forEach(answer => {
+
+        const button = document.createElement("button");
+
+        button.classList.add("answer-btn");
+
+        button.innerText = answer;
+
+        button.onclick = function(){
+
+            if(answer === q.correct){
+                score2 += 10;
+                document.getElementById("score2").innerText = score2;
+            }
+
+            current2++;
+
+            showQuestion2();
+        };
+
+        answersDiv.appendChild(button);
+    });
+}
+
+function checkFinish(){
+
+    if(current1 >= questions.length &&
+       current2 >= questions.length){
+
+        document.getElementById("quizWrapper").style.display = "none";
+
+        document.getElementById("resultBox").style.display = "block";
+
+        document.getElementById("final1").innerText =
+        "Orang 1 : " + score1;
+
+        document.getElementById("final2").innerText =
+        "Orang 2 : " + score2;
+
+        if(score1 > score2){
+
+            document.getElementById("winner").innerText =
+            "🏆 Pemenang : Orang 1";
+
+        }
+        else if(score2 > score1){
+
+            document.getElementById("winner").innerText =
+            "🏆 Pemenang : Orang 2";
+
+        }
+        else{
+
+            document.getElementById("winner").innerText =
+            "🤝 Hasil Seri";
+
+        }
+    }
+}
+
+</script>
+
+</body>
+</html>
